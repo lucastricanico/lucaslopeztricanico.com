@@ -15,12 +15,20 @@ function updateSection() {
   if(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) index = sections.length - 1;
   setActive(index);
 }
+const siteHeader = document.querySelector('.site-header');
+const pageTitle = document.getElementById('page-title');
+function updateHeaderCompact() {
+  // Switches to the compact/circle layout once the name has fully scrolled out of view.
+  const shouldBeCompact = pageTitle.getBoundingClientRect().bottom <= 0;
+  siteHeader.classList.toggle('compact', shouldBeCompact);
+}
 let settleTimer;
 let scrollLocked = false;
 window.addEventListener('scroll', () => {
   clearTimeout(settleTimer);
   settleTimer = setTimeout(() => { scrollLocked = false; }, 150);
   if (!scrollLocked) updateSection();
+  updateHeaderCompact();
 }, {passive:true});
 tabs.forEach((tab,i) => tab.addEventListener('click', () => {
   // Ignore the intermediate sections the smooth-scroll animation passes
@@ -29,6 +37,7 @@ tabs.forEach((tab,i) => tab.addEventListener('click', () => {
   setActive(i);
 }));
 updateSection();
+updateHeaderCompact();
 document.querySelectorAll('.swipe-row:not(.no-actions)').forEach(row => {
   const card = row.querySelector('.swipe-card');
   card.setAttribute('role','button');
